@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 การ์ดอวยพร - Greeting Card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #ff6b9d;
+            --primary-dark: #e84580;
+            --secondary: #c44dff;
+            --accent: #ffd93d;
+            --bg: #0f0c29;
+            --bg2: #302b63;
+            --bg3: #24243e;
+            --text: #ffffff;
+            --text-muted: #b8b8d0;
+            --card-bg: rgba(255,255,255,0.08);
+            --glass: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, var(--bg3) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) rotate(720deg) scale(1); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+
+        /* Mode toggle */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border: 2px solid var(--glass);
+            background: var(--glass);
+            color: var(--text);
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+        }
+
+        /* Main container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* EDIT MODE */
+        .edit-section {
+            display: grid;
+            gap: 20px;
+        }
+
+        .edit-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .edit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .edit-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent);
+        }
+
+        .edit-card h3 .icon {
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255,107,157,0.2);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group select option {
+            background: var(--bg2);
+            color: var(--text);
+        }
+
+        /* Theme selector */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .theme-option {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            aspect-ratio: 1;
+        }
+
+        .theme-option:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-option.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255,217,61,0.4);
+        }
+
+        .theme-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .theme-option .theme-label {
+            position: absolute;
+            bottom: 0;
+            left: 0; right: 0;
+            background: rgba(0,0,0,0.7);
+            padding: 4px;
+            text-align: center;
+            font-size: 0.7rem;
+        }
+
+        /* Image upload */
+        .upload-area {
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(255,107,157,0.05);
+        }
+
+        .upload-area.has-image {
+            padding: 10px;
+            border-style: solid;
+            border-color: var(--primary);
+        }
+
+        .upload-area .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .upload-area.has-image .upload-preview {
+            display: block;
+        }
+
+        .upload-area.has-image .upload-icon,
+        .upload-area.has-image .upload-text {
+            display: none;
+        }
+
+        /* Music selector */
+        .music-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        .music-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .music-option:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .music-option.selected {
+            background: rgba(255,107,157,0.15);
+            border-color: var(--primary);
+        }
+
+        .music-option .play-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .music-option .music-info {
+            flex: 1;
+        }
+
+        .music-option .music-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .music-option .music-artist {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Color picker */
+        .color-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.15);
+        }
+
+        .color-swatch.selected {
+            border-color: white;
+            box-shadow: 0 0 15px rgba(255,255,255,0.4);
+        }
+
+        /* Font selector */
+        .font-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .font-option {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .font-option:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .font-option.selected {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+        }
+
+        /* Preview / VIEW MODE */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .edit-section.active {
+            display: grid;
+        }
+
+        .card-preview {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 30px;
+            transition: all 0.5s ease;
+        }
+
+        .card-preview .card-bg-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        .card-preview .card-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+
+        .card-emoji-top {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card-to {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .card-recipient {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .card-message {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+        }
+
+        .card-image-container {
+            margin: 20px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-image-container img {
+            width: 100%;
+            display: block;
+        }
+
+        .card-from {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+        }
+
+        .card-sender {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .card-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+
+        /* Sparkle animation on card */
+        .sparkles {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: sparkleAnim 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkleAnim {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Action buttons */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255,107,157,0.5);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00c853, #00e676);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,200,83,0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0,200,83,0.5);
+        }
+
+        /* Music player in view */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: none;
+        }
+
+        .music-player.visible {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .music-player .now-playing {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .music-toggle-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .music-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .music-bars {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 20px;
+        }
+
+        .music-bar {
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: musicBar 0.8s ease-in-out infinite;
+        }
+
+        .music-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+        .music-bar:nth-child(2) { height: 16px; animation-delay: 0.2s; }
+        .music-bar:nth-child(3) { height: 12px; animation-delay: 0.4s; }
+        .music-bar:nth-child(4) { height: 18px; animation-delay: 0.1s; }
+
+        .music-bars.paused .music-bar {
+            animation-play-state: paused;
+        }
+
+        @keyframes musicBar {
+            0%, 100% { height: 4px; }
+            50% { height: 20px; }
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 200;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+            z-index: 300;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .card-preview { min-height: 400px; padding: 30px 20px; }
+            .card-recipient { font-size: 1.4rem; }
+            .card-message { font-size: 0.95rem; }
+            .mode-btn { padding: 10px 20px; font-size: 0.85rem; }
+            .theme-grid { grid-template-columns: repeat(3, 1fr); }
+            .btn { padding: 12px 25px; font-size: 0.9rem; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+        /* Transition for sections */
+        .edit-section, .view-section {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sticker selector */
+        .sticker-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sticker-option {
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .sticker-option:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.15);
+        }
+
+        .sticker-option.selected {
+            border-color: var(--accent);
+            background: rgba(255,217,61,0.15);
+        }
+
+        /* Decorative elements */
+        .deco-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            margin: 10px auto;
+        }
+
+        /* Fullscreen card mode */
+        .card-fullscreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 500;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .card-fullscreen.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-fullscreen .card-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        .close-fullscreen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 501;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-fullscreen:hover {
+            background: rgba(255,107,157,0.7);
+            transform: rotate(90deg);
+        }
+
+        .share-url-box {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .share-url-box.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .share-url-box input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            outline: none;
+        }
+
+        .share-url-box .copy-btn {
+            margin-top: 8px;
+            padding: 8px 20px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .share-url-box .copy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Template selector */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .template-card {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-3px);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+            background: rgba(255,107,157,0.15);
+        }
+
+        .template-card .tpl-emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .template-card .tpl-name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.15);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(255,107,157,0.4);
+        }
+
+        .font-size-display {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Music Player -->
+<div class="music-player" id="musicPlayer">
+    <div class="music-bars" id="musicBars">
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+        <div class="music-bar"></div>
+    </div>
+    <div class="now-playing" id="nowPlaying">🎵 กำลังเล่น...</div>
+    <button class="music-toggle-btn" id="musicToggle" onclick="toggleMusic()">▶</button>
+</div>
+
+<!-- Header -->
+<div class="header">
+    <h1>✨ การ์ดอวยพร ✨</h1>
+    <p>สร้างการ์ดอวยพรสุดพิเศษสำหรับคนที่คุณรัก 💝</p>
+</div>
+
+<!-- Mode Toggle -->
+<div class="mode-toggle">
+    <button class="mode-btn active" id="btnEdit" onclick="switchMode('edit')">✏️ สร้างการ์ด</button>
+    <button class="mode-btn" id="btnView" onclick="switchMode('view')">💌 ดูตัวอย่าง</button>
+</div>
+
+<div class="container">
+
+    <!-- EDIT SECTION -->
+    <div class="edit-section active" id="editSection">
+
+        <!-- Template -->
+        <div class="edit-card">
+            <h3><span class="icon">🎨</span> เลือกเทมเพลต</h3>
+            <div class="template-grid">
+                <div class="template-card selected" onclick="selectTemplate(this, 'birthday')">
+                    <div class="tpl-emoji">🎂</div>
+                    <div class="tpl-name">วันเกิด</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'love')">
+                    <div class="tpl-emoji">💕</div>
+                    <div class="tpl-name">ความรัก</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'friend')">
+                    <div class="tpl-emoji">👫</div>
+                    <div class="tpl-name">เพื่อน</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'success')">
+                    <div class="tpl-emoji">🎓</div>
+                    <div class="tpl-name">สำเร็จการศึกษา</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'newyear')">
+                    <div class="tpl-emoji">🎆</div>
+                    <div class="tpl-name">ปีใหม่</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'congrats')">
+                    <div class="tpl-emoji">🏆</div>
+                    <div class="tpl-name">ยินดีด้วย</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'getwell')">
+                    <div class="tpl-emoji">🌸</div>
+                    <div class="tpl-name">หายเร็วๆ</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate(this, 'thankyou')">
+                    <div class="tpl-emoji">🙏</div>
+                    <div class="tpl-name">ขอบคุณ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Content -->
+        <div class="edit-card">
+            <h3><span class="icon">✍️</span> ข้อความ</h3>
+            <div class="form-group">
+                <label>ชื่อผู้รับ</label>
+                <input type="text" id="recipientName" placeholder="เช่น น้องส้ม, คุณครู, เพื่อนรัก" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>หัวข้อการ์ด</label>
+                <input type="text" id="cardTitle" placeholder="เช่น สุขสันต์วันเกิด!" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+                <label>ข้อความอวยพร</label>
+                <textarea id="cardMessage" placeholder="เขียนข้อความอวยพรของคุณที่นี่..." oninput="updatePreview()">ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰</textarea>
+            </div>
+            <div class="form-group">
+                <label>ชื่อผู้ส่ง</label>
+                <input type="text" id="senderName" placeholder="ชื่อของคุณ" oninput="updatePreview()">
+            </div>
+        </div>
+
+        <!-- Emoji/Sticker -->
+        <div class="edit-card">
+            <h3><span class="icon">😀</span> เลือกสติกเกอร์</h3>
+            <div class="sticker-grid">
+                <span class="sticker-option" onclick="selectSticker(this)">🎂</span>
+                <span class="sticker-option" onclick="selectSticker(this)">💕</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🎉</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🌟</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🎈</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🎁</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🌸</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🦋</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🌈</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🎵</span>
+                <span class="sticker-option" onclick="selectSticker(this)">❤️</span>
+                <span class="sticker-option" onclick="selectSticker(this)">🔥</span>
+            </div>
+        </div>
+
+        <!-- Background Image -->
+        <div class="edit-card">
+            <h3><span class="icon">🖼️</span> ภาพพื้นหลัง</h3>
+            <div class="form-group">
+                <label>เลือกรูปภาพ</label>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" accept="image/*" id="imageUpload" onchange="handleImageUpload(event)">
+                    <div class="upload-icon">📷</div>
+                    <p class="upload-text">คลิกเพื่ออัปโหลดรูปภาพ<br><small>หรือลากไฟล์มาวางที่นี่</small></p>
+                    <img class="upload-preview" id="uploadPreview" alt="preview">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>หรือเลือกพื้นหลังสำเร็จรูป</label>
+                <div class="theme-grid">
+                    <div class="theme-option selected" onclick="selectBg(this, 'gradient1')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#ff6b9d,#c44dff,#6c5ce7)"></div>
+                        <div class="theme-label">ชมพูม่วง</div>
+                    </div>
+                    <div class="theme-option" onclick="selectBg(this, 'gradient2')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#ffd93d,#ff6b6b,#ee5a24)"></div>
+                        <div class="theme-label">ส้มทอง</div>
+                    </div>
+                    <div class="theme-option" onclick="selectBg(this, 'gradient3')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#a8e6cf,#88d8b0,#7ec8e3)"></div>
+                        <div class="theme-label">mint</div>
+                    </div>
+                    <div class="theme-option" onclick="selectBg(this, 'gradient4')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb)"></div>
+                        <div class="theme-label">ม่วงน้ำเงิน</div>
+                    </div>
+                    <div class="theme-option" onclick="selectBg(this, 'gradient5')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#f5af19,#f12711,#ee44ee)"></div>
+                        <div class="theme-label">แดงทอง</div>
+                    </div>
+                    <div class="theme-option" onclick="selectBg(this, 'gradient6')">
+                        <div style="width:100%;height:100%;background:linear-gradient(135deg,#0c3483,#a2b6df,#6b8dd6)"></div>
+                        <div class="theme-label">ฟ้า</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Color -->
+        <div class="edit-card">
+            <h3><span class="icon">🎨</span> สีการ์ด</h3>
+            <div class="color-row">
+                <div class="color-swatch selected" style="background:rgba(15,12,41,0.85)" onclick="selectCardColor(this, 'rgba(15,12,41,0.85)')"></div>
+                <div class="color-swatch" style="background:rgba(255,107,157,0.85)" onclick="selectCardColor(this, 'rgba(255,107,157,0.85)')"></div>
+                <div class="color-swatch" style="background:rgba(196,77,255,0.85)" onclick="selectCardColor(this, 'rgba(196,77,255,0.85)')"></div>
+                <div class="color-swatch" style="background:rgba(0,0,0,0.7)" onclick="selectCardColor(this, 'rgba(0,0,0,0.7)')"></div>
+                <div class="color-swatch" style="background:rgba(255,255,255,0.15)" onclick="selectCardColor(this, 'rgba(255,255,255,0.15)')"></div>
+                <div class="color-swatch" style="background:rgba(255,217,61,0.8)" onclick="selectCardColor(this, 'rgba(255,217,61,0.8)')"></div>
+            </div>
+        </div>
+
+        <!-- Font -->
+        <div class="edit-card">
+            <h3><span class="icon">🔤</span> แบบตัวอักษร</h3>
+            <div class="font-options">
+                <div class="font-option selected" style="font-family:'Kanit'" onclick="selectFont(this, 'Kanit')">Kanit</div>
+                <div class="font-option" style="font-family:'Sarabun'" onclick="selectFont(this, 'Sarabun')">Sarabun</div>
+                <div class="font-option" style="font-family:serif" onclick="selectFont(this, 'Georgia, serif')">Serif</div>
+                <div class="font-option" style="font-family:monospace" onclick="selectFont(this, 'monospace')">Monospace</div>
+                <div class="font-option" style="font-family:cursive" onclick="selectFont(this, 'cursive')">Cursive</div>
+            </div>
+            <div class="form-group" style="margin-top:15px">
+                <label>ขนาดตัวอักษรข้อความ <span class="font-size-display" id="fontSizeDisplay">1.1rem</span></label>
+                <input type="range" min="0.8" max="1.6" step="0.05" value="1.1" id="fontSize" oninput="updateFontSize()">
+            </div>
+        </div>
+
+        <!-- Music -->
+        <div class="edit-card">
+            <h3><span class="icon">🎵</span> เลือกเพลง</h3>
+            <div class="music-grid">
+                <div class="music-option" onclick="selectMusic(this, 'birthday')">
+                    <div class="play-icon">🎂</div>
+                    <div class="music-info">
+                        <div class="music-name">Happy Birthday</div>
+                        <div class="music-artist">เพลงวันเกิดคลาสสิก</div>
+                    </div>
+                </div>
+                <div class="music-option" onclick="selectMusic(this, 'love')">
+                    <div class="play-icon">💕</div>
+                    <div class="music-info">
+                        <div class="music-name">เพลงรักหวานๆ</div>
+                        <div class="music-artist">Romantic Melody</div>
+                    </div>
+                </div>
+                <div class="music-option" onclick="selectMusic(this, 'happy')">
+                    <div class="play-icon">😄</div>
+                    <div class="music-info">
+                        <div class="music-name">เพลงสดใส</div>
+                        <div class="music-artist">Happy Upbeat</div>
+                    </div>
+                </div>
+                <div class="music-option" onclick="selectMusic(this, 'calm')">
+                    <div class="play-icon">🌙</div>
+                    <div class="music-info">
+                        <div class="music-name">เพลงสบายๆ</div>
+                        <div class="music-artist">Calm & Peaceful</div>
+                    </div>
+                </div>
+                <div class="music-option" onclick="selectMusic(this, 'none')">
+                    <div class="play-icon">🔇</div>
+                    <div class="music-info">
+                        <div class="music-name">ไม่ใส่เพลง</div>
+                        <div class="music-artist">เงียบ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn btn-primary" onclick="switchMode('view')">💌 ดูตัวอย่างการ์ด</button>
+            <button class="btn btn-secondary" onclick="resetCard()">🔄 รีเซ็ต</button>
+        </div>
+    </div>
+
+    <!-- VIEW SECTION -->
+    <div class="view-section" id="viewSection">
+        <div class="card-preview" id="cardPreview">
+            <img class="card-bg-image" id="cardBgImage" style="display:none" alt="">
+            <div class="card-overlay" id="cardOverlay"></div>
+            <div class="sparkles" id="sparkles"></div>
+            <div class="card-content" id="cardContent">
+                <div class="card-emoji-top" id="cardEmoji">🎂</div>
+                <div class="card-to">ถึง</div>
+                <div class="card-recipient" id="cardRecipientName">เพื่อนรัก</div>
+                <div class="deco-line"></div>
+                <h2 class="card-title" id="cardTitleDisplay" style="font-size:1.5rem;margin:15px 0;">สุขสันต์วันเกิด!</h2>
+                <div class="card-message" id="cardMessageDisplay">ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰</div>
+                <div class="card-image-container" id="cardImageContainer" style="display:none">
+                    <img id="cardDisplayImage" alt="card image">
+                </div>
+                <div class="card-from">ด้วยความรักจาก</div>
+                <div class="card-sender" id="cardSenderName">- เพื่อนของคุณ -</div>
+                <div class="card-date" id="cardDate"></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="switchMode('edit')">✏️ กลับไปแก้ไข</button>
+            <button class="btn btn-success" onclick="openFullscreen()">📺 เปิดเต็มจอ</button>
+            <button class="btn btn-primary" onclick="shareCard()">📤 แชร์การ์ด</button>
+            <button class="btn btn-secondary" onclick="downloadCard()">💾 ดาวน์โหลด</button>
+        </div>
+
+        <div class="share-url-box" id="shareBox">
+            <label style="font-size:0.85rem;color:var(--text-muted)">ลิงก์สำหรับแชร์ (คัดลอกแล้วส่งให้เพื่อนได้เลย!)</label>
+            <input type="text" id="shareUrl" readonly>
+            <button class="copy-btn" onclick="copyShareUrl()">📋 คัดลอกลิงก์</button>
+        </div>
+    </div>
+</div>
+
+<!-- Fullscreen Card -->
+<div class="card-fullscreen" id="fullscreenCard">
+    <button class="close-fullscreen" onclick="closeFullscreen()">✕</button>
+    <div class="card-preview" id="fsCardPreview">
+        <img class="card-bg-image" id="fsBgImage" style="display:none" alt="">
+        <div class="card-overlay" id="fsOverlay"></div>
+        <div class="sparkles" id="fsSparkles"></div>
+        <div class="card-content" id="fsContent">
+            <div class="card-emoji-top" id="fsEmoji">🎂</div>
+            <div class="card-to">ถึง</div>
+            <div class="card-recipient" id="fsRecipient">เพื่อนรัก</div>
+            <div class="deco-line"></div>
+            <h2 id="fsTitle" style="font-size:1.5rem;margin:15px 0;">สุขสันต์วันเกิด!</h2>
+            <div class="card-message" id="fsMessage">ข้อความอวยพร</div>
+            <div class="card-image-container" id="fsImageContainer" style="display:none">
+                <img id="fsDisplayImage" alt="">
+            </div>
+            <div class="card-from">ด้วยความรักจาก</div>
+            <div class="card-sender" id="fsSender">- เพื่อนของคุณ -</div>
+            <div class="card-date" id="fsDate"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State
+    let cardState = {
+        template: 'birthday',
+        recipient: '',
+        title: 'สุขสันต์วันเกิด!',
+        message: 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰',
+        sender: '',
+        emoji: '🎂',
+        bgType: 'gradient1',
+        bgImage: '',
+        cardColor: 'rgba(15,12,41,0.85)',
+        fontFamily: 'Kanit',
+        fontSize: '1.1',
+        music: 'birthday'
+    };
+
+    const gradients = {
+        gradient1: 'linear-gradient(135deg, #ff6b9d, #c44dff, #6c5ce7)',
+        gradient2: 'linear-gradient(135deg, #ffd93d, #ff6b6b, #ee5a24)',
+        gradient3: 'linear-gradient(135deg, #a8e6cf, #88d8b0, #7ec8e3)',
+        gradient4: 'linear-gradient(135deg, #667eea, #764ba2, #f093fb)',
+        gradient5: 'linear-gradient(135deg, #f5af19, #f12711, #ee44ee)',
+        gradient6: 'linear-gradient(135deg, #0c3483, #a2b6df, #6b8dd6)'
+    };
+
+    const templates = {
+        birthday: { emoji: '🎂', title: 'สุขสันต์วันเกิด!', message: 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰', music: 'birthday' },
+        love: { emoji: '💕', title: 'รักนะ 💗', message: 'ขอบคุณที่อยู่ข้างกันเสมอมา รักเธอที่สุดในโลกเลยนะ 💕✨', music: 'love' },
+        friend: { emoji: '👫', title: 'ถึงเพื่อนรัก!', message: 'ขอบคุณที่เป็นเพื่อนที่ดีเสมอมา รักนะแก! อยู่ด้วยกันไปอีกนานๆ นะ 🤗💛', music: 'happy' },
+        success: { emoji: '🎓', title: 'ยินดีด้วยนะ! 🎉', message: 'ขอแสดงความยินดีกับความสำเร็จในครั้งนี้ ภูมิใจในตัวเธอมากเลย! 🌟🎊', music: 'happy' },
+        newyear: { emoji: '🎆', title: 'สวัสดีปีใหม่! 🎊', message: 'ขอให้ปีใหม่เป็นปีที่ดีที่สุด ขอให้มีความสุข สุขภาพแข็งแรง สำเร็จทุกอย่าง! 🎆✨', music: 'happy' },
+        congrats: { emoji: '🏆', title: 'ยินดีด้วย! 🎉', message: 'สุดยอดไปเลย! สมกับความพยายามจริงๆ ภูมิใจในตัวคุณมาก! 🏆🌟', music: 'happy' },
+        getwell: { emoji: '🌸', title: 'หายไวๆ นะ 🌸', message: 'ขอให้หายป่วยเร็วๆ นะ เป็นห่วงมาก พักผ่อนเยอะๆ แล้วค่อยกลับมาสดใสเหมือนเดิม! 💐🌈', music: 'calm' },
+        thankyou: { emoji: '🙏', title: 'ขอบคุณมากๆ 🙏', message: 'ขอบคุณสำหรับทุกสิ่งที่มีให้ ขอบคุณที่อยู่ข้างกันเสมอมา คุณมีความหมายกับฉันมากจริงๆ 🙏💝', music: 'calm' }
+    };
+
+    // Audio context for generating music
+    let audioCtx = null;
+    let currentMusicInterval = null;
+    let isMusicPlaying = false;
+    let selectedMusicType = 'none';
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    // Generate melodies using Web Audio API
+    const melodies = {
+        birthday: [
+            { freq: 262, dur: 0.3 }, { freq: 262, dur: 0.3 }, { freq: 294, dur: 0.6 },
+            { freq: 262, dur: 0.6 }, { freq: 349, dur: 0.6 }, { freq: 330, dur: 1.0 },
+            { freq: 262, dur: 0.3 }, { freq: 262, dur: 0.3 }, { freq: 294, dur: 0.6 },
+            { freq: 262, dur: 0.6 }, { freq: 392, dur: 0.6 }, { freq: 349, dur: 1.0 },
+            { freq: 262, dur: 0.3 }, { freq: 262, dur: 0.3 }, { freq: 523, dur: 0.6 },
+            { freq: 440, dur: 0.6 }, { freq: 349, dur: 0.6 }, { freq: 330, dur: 0.6 },
+            { freq: 294, dur: 0.8 },
+            { freq: 466, dur: 0.3 }, { freq: 466, dur: 0.3 }, { freq: 440, dur: 0.6 },
+            { freq: 349, dur: 0.6 }, { freq: 392, dur: 0.6 }, { freq: 349, dur: 1.2 }
+        ],
+        love: [
+            { freq: 392, dur: 0.5 }, { freq: 440, dur: 0.5 }, { freq: 494, dur: 0.7 },
+            { freq: 440, dur: 0.5 }, { freq: 392, dur: 0.7 }, { freq: 349, dur: 0.5 },
+            { freq: 330, dur: 0.5 }, { freq: 349, dur: 0.7 }, { freq: 392, dur: 0.5 },
+            { freq: 440, dur: 0.5 }, { freq: 392, dur: 0.7 }, { freq: 349, dur: 0.5 },
+            { freq: 330, dur: 0.5 }, { freq: 294, dur: 0.7 }, { freq: 330, dur: 1.0 },
+            { freq: 392, dur: 0.5 }, { freq: 440, dur: 0.5 }, { freq: 494, dur: 0.7 },
+            { freq: 523, dur: 0.5 }, { freq: 494, dur: 0.5 }, { freq: 440, dur: 0.7 },
+            { freq: 392, dur: 0.5 }, { freq: 349, dur: 0.5 }, { freq: 330, dur: 1.0 }
+        ],
+        happy: [
+            { freq: 523, dur: 0.25 }, { freq: 523, dur: 0.25 }, { freq: 587, dur: 0.25 },
+            { freq: 523, dur: 0.25 }, { freq: 698, dur: 0.5 }, { freq: 659, dur: 0.5 },
+            { freq: 523, dur: 0.25 }, { freq: 523, dur: 0.25 }, { freq: 587, dur: 0.25 },
+            { freq: 523, dur: 0.25 }, { freq: 784, dur: 0.5 }, { freq: 698, dur: 0.5 },
+            { freq: 523, dur: 0.25 }, { freq: 523, dur: 0.25 }, { freq: 1047, dur: 0.25 },
+            { freq: 880, dur: 0.25 }, { freq: 698, dur: 0.5 }, { freq: 659, dur: 0.5 },
+            { freq: 587, dur: 0.5 },
+            { freq: 932, dur: 0.25 }, { freq: 932, dur: 0.25 }, { freq: 880, dur: 0.25 },
+            { freq: 698, dur: 0.25 }, { freq: 784, dur: 0.5 }, { freq: 698, dur: 0.5 }
+        ],
+        calm: [
+            { freq: 220, dur: 0.8 }, { freq: 262, dur: 0.8 }, { freq: 294, dur: 0.8 },
+            { freq: 330, dur: 0.8 }, { freq: 294, dur: 0.8 }, { freq: 262, dur: 0.8 },
+            { freq: 220, dur: 1.2 }, { freq: 196, dur: 0.8 },
+            { freq: 220, dur: 0.8 }, { freq: 262, dur: 0.8 }, { freq: 330, dur: 0.8 },
+            { freq: 392, dur: 0.8 }, { freq: 330, dur: 0.8 }, { freq: 294, dur: 0.8 },
+            { freq: 262, dur: 1.2 }, { freq: 220, dur: 0.8 }
+        ]
+    };
+
+    function playNote(freq, duration, startTime) {
+        if (!audioCtx || freq === 0) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+    }
+
+    function playMelody(type) {
+        if (!audioCtx) initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        stopMusic();
+
+        const melody = melodies[type];
+        if (!melody) return;
+
+        let time = audioCtx.currentTime + 0.1;
+        let totalDuration = 0;
+
+        melody.forEach(note => {
+            playNote(note.freq, note.dur, time);
+            time += note.dur + 0.05;
+            totalDuration += note.dur + 0.05;
+        });
+
+        // Loop
+        currentMusicInterval = setTimeout(() => {
+            if (isMusicPlaying) {
+                playMelody(type);
+            }
+        }, totalDuration * 1000 + 500);
+
+        isMusicPlaying = true;
+        document.getElementById('musicToggle').textContent = '⏸';
+        document.getElementById('musicBars').classList.remove('paused');
+    }
+
+    function stopMusic() {
+        isMusicPlaying = false;
+        if (currentMusicInterval) {
+            clearTimeout(currentMusicInterval);
+            currentMusicInterval = null;
+        }
+        document.getElementById('musicToggle').textContent = '▶';
+        document.getElementById('musicBars').classList.add('paused');
+    }
+
+    function toggleMusic() {
+        if (isMusicPlaying) {
+            stopMusic();
+        } else {
+            playMelody(selectedMusicType);
+        }
+    }
+
+    // Particles
+    function createParticles() {
+        const container = document.getElementById('particles');
+        const colors = ['#ff6b9d', '#c44dff', '#ffd93d', '#6c5ce7', '#a8e6cf', '#f093fb'];
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 8 + 3;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+            particle.style.animationDelay = (Math.random() * 10) + 's';
+            container.appendChild(particle);
+        }
+    }
+
+    // Confetti
+    function launchConfetti() {
+        const container = document.getElementById('confetti');
+        container.innerHTML = '';
+        const colors = ['#ff6b9d', '#c44dff', '#ffd93d', '#6c5ce7', '#00e676', '#ff6b6b', '#4ecdc4'];
+        for (let i = 0; i < 80; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            const size = Math.random() * 10 + 5;
+            piece.style.width = size + 'px';
+            piece.style.height = size + 'px';
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            piece.style.animationDelay = (Math.random() * 1) + 's';
+            container.appendChild(piece);
+        }
+        setTimeout(() => container.innerHTML = '', 5000);
+    }
+
+    // Toast
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Sparkles on card
+    function createSparkles(containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        for (let i = 0; i < 20; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.top = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = (Math.random() * 2) + 's';
+            sparkle.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            container.appendChild(sparkle);
+        }
+    }
+
+    // Mode switching
+    function switchMode(mode) {
+        const editSection = document.getElementById('editSection');
+        const viewSection = document.getElementById('viewSection');
+        const btnEdit = document.getElementById('btnEdit');
+        const btnView = document.getElementById('btnView');
+
+        if (mode === 'edit') {
+            editSection.classList.add('active');
+            viewSection.classList.remove('active');
+            btnEdit.classList.add('active');
+            btnView.classList.remove('active');
+            stopMusic();
+            document.getElementById('musicPlayer').classList.remove('visible');
+        } else {
+            editSection.classList.remove('active');
+            viewSection.classList.add('active');
+            btnEdit.classList.remove('active');
+            btnView.classList.add('active');
+            updatePreview();
+            launchConfetti();
+
+            if (selectedMusicType !== 'none') {
+                document.getElementById('musicPlayer').classList.add('visible');
+                const musicNames = { birthday: '🎂 Happy Birthday', love: '💕 เพลงรัก', happy: '😄 เพลงสดใส', calm: '🌙 เพลงสบายๆ' };
+                document.getElementById('nowPlaying').textContent = musicNames[selectedMusicType] || '🎵 กำลังเล่น...';
+                playMelody(selectedMusicType);
+            }
+        }
+    }
+
+    // Template selection
+    function selectTemplate(el, template) {
+        document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        cardState.template = template;
+        const tpl = templates[template];
+        cardState.emoji = tpl.emoji;
+        cardState.title = tpl.title;
+        cardState.message = tpl.message;
+        selectedMusicType = tpl.music;
+
+        document.getElementById('cardTitle').value = tpl.title;
+        document.getElementById('cardMessage').value = tpl.message;
+
+        // Update sticker selection
+        document.querySelectorAll('.sticker-option').forEach(s => {
+            s.classList.toggle('selected', s.textContent === tpl.emoji);
+        });
+
+        // Update music selection
+        document.querySelectorAll('.music-option').forEach(m => m.classList.remove('selected'));
+        document.querySelectorAll('.music-option').forEach(m => {
+            if (m.onclick.toString().includes(`'${tpl.music}'`)) {
+                m.classList.add('selected');
+            }
+        });
+    }
+
+    // Sticker selection
+    function selectSticker(el) {
+        document.querySelectorAll('.sticker-option').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        cardState.emoji = el.textContent;
+    }
+
+    // Background selection
+    function selectBg(el, gradient) {
+        document.querySelectorAll('.theme-option').forEach(t => t.classList.remove('selected'));
+        el.classList.add('selected');
+        cardState.bgType = gradient;
+        cardState.bgImage = '';
+        document.getElementById('uploadArea').classList.remove('has-image');
+    }
+
+    // Image upload
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            cardState.bgImage = e.target.result;
+            const preview = document.getElementById('uploadPreview');
+            preview.src = e.target.result;
+            document.getElementById('uploadArea').classList.add('has-image');
+
+            // Deselect preset backgrounds
+            document.querySelectorAll('.theme-option').forEach(t => t.classList.remove('selected'));
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Card color
+    function selectCardColor(el, color) {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        cardState.cardColor = color;
+    }
+
+    // Font selection
+    function selectFont(el, font) {
+        document.querySelectorAll('.font-option').forEach(f => f.classList.remove('selected'));
+        el.classList.add('selected');
+        cardState.fontFamily = font;
+    }
+
+    // Font size
+    function updateFontSize() {
+        const val = document.getElementById('fontSize').value;
+        cardState.fontSize = val;
+        document.getElementById('fontSizeDisplay').textContent = val + 'rem';
+    }
+
+    // Music selection
+    function selectMusic(el, type) {
+        document.querySelectorAll('.music-option').forEach(m => m.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedMusicType = type;
+    }
+
+    // Update preview
+    function updatePreview() {
+        cardState.recipient = document.getElementById('recipientName').value || 'เพื่อนรัก';
+        cardState.title = document.getElementById('cardTitle').value || 'สุขสันต์วันเกิด!';
+        cardState.message = document.getElementById('cardMessage').value || 'ข้อความอวยพร';
+        cardState.sender = document.getElementById('senderName').value || '- เพื่อนของคุณ -';
+
+        const today = new Date();
+        const dateStr = today.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        // Update card preview elements
+        document.getElementById('cardEmoji').textContent = cardState.emoji;
+        document.getElementById('cardRecipientName').textContent = cardState.recipient;
+        document.getElementById('cardTitleDisplay').textContent = cardState.title;
+        document.getElementById('cardMessageDisplay').textContent = cardState.message;
+        document.getElementById('cardSenderName').textContent = cardState.sender;
+        document.getElementById('cardDate').textContent = dateStr;
+
+        // Font
+        document.getElementById('cardContent').style.fontFamily = `'${cardState.fontFamily}', sans-serif`;
+        document.getElementById('cardMessageDisplay').style.fontSize = cardState.fontSize + 'rem';
+
+        // Background
+        const overlay = document.getElementById('cardOverlay');
+        const bgImage = document.getElementById('cardBgImage');
+
+        if (cardState.bgImage) {
+            bgImage.src = cardState.bgImage;
+            bgImage.style.display = 'block';
+            overlay.style.background = cardState.cardColor;
+        } else {
+            bgImage.style.display = 'none';
+            overlay.style.background = gradients[cardState.bgType] || gradients.gradient1;
+        }
+
+        // Sparkles
+        createSparkles('sparkles');
+
+        // Uploaded image display
+        const imgContainer = document.getElementById('cardImageContainer');
+        const displayImg = document.getElementById('cardDisplayImage');
+        if (cardState.bgImage) {
+            displayImg.src = cardState.bgImage;
+            imgContainer.style.display = 'block';
+        } else {
+            imgContainer.style.display = 'none';
+        }
+    }
+
+    // Fullscreen
+    function openFullscreen() {
+        updatePreview();
+        const fs = document.getElementById('fullscreenCard');
+        fs.classList.add('active');
+
+        // Copy card content to fullscreen
+        document.getElementById('fsEmoji').textContent = cardState.emoji;
+        document.getElementById('fsRecipient').textContent = cardState.recipient;
+        document.getElementById('fsTitle').textContent = cardState.title;
+        document.getElementById('fsMessage').textContent = cardState.message;
+        document.getElementById('fsSender').textContent = cardState.sender;
+        document.getElementById('fsMessage').style.fontSize = cardState.fontSize + 'rem';
+        document.getElementById('fsContent').style.fontFamily = `'${cardState.fontFamily}', sans-serif`;
+
+        const today = new Date();
+        document.getElementById('fsDate').textContent = today.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const fsBg = document.getElementById('fsBgImage');
+        const fsOverlay = document.getElementById('fsOverlay');
+
+        if (cardState.bgImage) {
+            fsBg.src = cardState.bgImage;
+            fsBg.style.display = 'block';
+            fsOverlay.style.background = cardState.cardColor;
+        } else {
+            fsBg.style.display = 'none';
+            fsOverlay.style.background = gradients[cardState.bgType] || gradients.gradient1;
+        }
+
+        const fsImgContainer = document.getElementById('fsImageContainer');
+        if (cardState.bgImage) {
+            document.getElementById('fsDisplayImage').src = cardState.bgImage;
+            fsImgContainer.style.display = 'block';
+        } else {
+            fsImgContainer.style.display = 'none';
+        }
+
+        createSparkles('fsSparkles');
+        launchConfetti();
+    }
+
+    function closeFullscreen() {
+        document.getElementById('fullscreenCard').classList.remove('active');
+    }
+
+    // Share
+    function shareCard() {
+        const shareBox = document.getElementById('shareBox');
+        shareBox.classList.add('show');
+
+        // Encode card data to URL
+        const data = btoa(encodeURIComponent(JSON.stringify(cardState)));
+        const url = window.location.origin + window.location.pathname + '?card=' + data;
+        document.getElementById('shareUrl').value = url;
+        showToast('📤 สร้างลิงก์เรียบร้อย!');
+    }
+
+    function copyShareUrl() {
+        const input = document.getElementById('shareUrl');
+        input.select();
+        document.execCommand('copy');
+        showToast('📋 คัดลอกลิงก์เรียบร้อย!');
+    }
+
+    // Download as image (simplified - just save HTML)
+    function downloadCard() {
+        const data = encodeURIComponent(JSON.stringify(cardState));
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'greeting-card.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('💾 ดาวน์โหลดข้อมูลการ์ดเรียบร้อย!');
+    }
+
+    // Reset
+    function resetCard() {
+        document.getElementById('recipientName').value = '';
+        document.getElementById('cardTitle').value = 'สุขสันต์วันเกิด!';
+        document.getElementById('cardMessage').value = 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰';
+        document.getElementById('senderName').value = '';
+        document.getElementById('fontSize').value = 1.1;
+        document.getElementById('fontSizeDisplay').textContent = '1.1rem';
+        document.getElementById('uploadArea').classList.remove('has-image');
+        document.getElementById('uploadPreview').src = '';
+        document.getElementById('imageUpload').value = '';
+
+        cardState = {
+            template: 'birthday',
+            recipient: '',
+            title: 'สุขสันต์วันเกิด!',
+            message: 'ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยเงินทอง สมหวังในทุกสิ่งนะ! 🥰',
+            sender: '',
+            emoji: '🎂',
+            bgType: 'gradient1',
+            bgImage: '',
+            cardColor: 'rgba(15,12,41,0.85)',
+            fontFamily: 'Kanit',
+            fontSize: '1.1',
+            music: 'birthday'
+        };
+        selectedMusicType = 'birthday';
+
+        document.querySelectorAll('.template-card').forEach((c, i) => c.classList.toggle('selected', i === 0));
+        document.querySelectorAll('.sticker-option').forEach((s, i) => s.classList.toggle('selected', i === 0));
+        document.querySelectorAll('.theme-option').forEach((t, i) => t.classList.toggle('selected', i === 0));
+        document.querySelectorAll('.color-swatch').forEach((s, i) => s.classList.toggle('selected', i === 0));
+        document.querySelectorAll('.font-option').forEach((f, i) => f.classList.toggle('selected', i === 0));
+        document.querySelectorAll('.music-option').forEach((m, i) => m.classList.toggle('selected', i === 0));
+
+        showToast('🔄 รีเซ็ตการ์ดเรียบร้อย!');
+    }
+
+    // Load card from URL
+    function loadCardFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const cardData = params.get('card');
+        if (cardData) {
+            try {
+                const state = JSON.parse(decodeURIComponent(atob(cardData)));
+                Object.assign(cardState, state);
+                selectedMusicType = state.music || 'birthday';
+
+                document.getElementById('recipientName').value = state.recipient || '';
+                document.getElementById('cardTitle').value = state.title || '';
+                document.getElementById('cardMessage').value = state.message || '';
+                document.getElementById('senderName').value = state.sender || '';
+
+                if (state.bgImage) {
+                    document.getElementById('uploadPreview').src = state.bgImage;
+                    document.getElementById('uploadArea').classList.add('has-image');
+                }
+
+                // Switch to view mode
+                switchMode('view');
+            } catch (e) {
+                console.error('Failed to load card data');
+            }
+        }
+    }
+
+    // Init
+    createParticles();
+    loadCardFromURL();
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeFullscreen();
+        }
+    });
+</script>
+
+</body>
+</html>
+
